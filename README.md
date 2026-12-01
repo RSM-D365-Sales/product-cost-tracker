@@ -681,6 +681,7 @@ web/                          Vite + React 18 + TS + Tailwind
   src/components/d365/        F&O kit (shell, nav pane, action pane, FastTab, grid)
   src/pages/                  The two inquiries
   src/editions/               Build-time editions: full copies of the modules each overrides
+  scripts/sunset-recon.mjs    Tie-out of the SUNSET edition's seeded figures
 server/                       Node proxy: Azure AD auth, OData passthrough, probe
 functions/api/                The same proxy as a Cloudflare Pages Function, company-scoped
 scripts/check-live.ts         Pre-demo check of the live items against an environment
@@ -750,6 +751,7 @@ above, byte for byte: nothing in the default code branches on it.
 | --- | --- | --- |
 | unset | Default | Bluestem Fresh Produce (`BSFP`) |
 | `wheels` | OTR wheels | Northline Wheel & Rim (`NWR`), a fictional maker of off-the-road steel wheels and rims |
+| `sunset` | SUNSET® greenhouse | Mastronardi Produce Ltd. (`MPL`) as the tenant — the same item master, sites and partner growers as the SUNSET pricing dashboard and inventory workbench |
 
 How it works: a small plugin in [`web/vite.config.ts`](web/vite.config.ts)
 redirects any relative import of `src/<path>` to `src/editions/<edition>/<path>`
@@ -775,6 +777,72 @@ Start at `RM-PLT-A572` on the product cost inquiry and `FG-OTR-5129` on the
 production cost inquiry. On the latter, tick `PLTA-W1` in the parameters and run
 again to clear the plate at risk. All wheels dates are relative to today, so the
 demo does not age. `verify.mjs` covers the default edition only.
+
+### The SUNSET edition
+
+Built to sit beside the two other SUNSET demos
+(`../Pricing-dashboard`, scenario `sunset`, and
+`../../Apps/Inventory-workbench`), so a prospect sees one company across all
+three:
+
+- **Skin.** Deep plum ribbon `#2A0F33`, SUNSET magenta `#D41367` on actions
+  (deepened to `#B01055` for white text), the same typeset rising-sun wordmark
+  and favicon the other two use. It is not SUNSET's logo artwork; swap the
+  official SVG into `SunsetLogo` in
+  [`editions/sunset/components/d365/AppShell.tsx`](web/src/editions/sunset/components/d365/AppShell.tsx)
+  if Mastronardi supplies one. The colours are edition Tailwind tokens in
+  [`tailwind.config.js`](web/tailwind.config.js), so no component branches.
+  The trend chart plots landed cost in magenta against purchase price in green.
+- **Item master.** The 13 SUNSET retail packs (`SG-PEP-BELL-3CT`,
+  `SG-TOM-ROM-3LB`, `SG-BER-WOW-10OZ`, …) use the pricing dashboard's
+  names, packs, case list prices (selling price) and case costs (current
+  cost). Behind them are bulk crops from partner growers (`RAW-PEP-BELL`,
+  `RAW-TOM-ROMA`, …) and packaging. Sites `KGV` Kingsville and `CWT`
+  Coldwater, plus a `NOG` Nogales cross-dock, and growers `V20010`–`V20047`
+  come from the workbench. Every grower, supplier and figure is fictional and
+  generated.
+- **Story.** It is the default edition's story, mapped across:
+  - `RAW-PEP-BELL` is the blueberry: Ontario bells trucked across the
+    Ambassador Bridge into Coldwater, with an 18-day shelf life.
+  - `RAW-TOM-ROMA` is the Honeycrisp, dual-sourced. Northfield program
+    volume takes 9 days; Thames Valley picks to order in 2 days at about +7%.
+- **Every date is relative to today**, anchors included, so the demo does not
+  age.
+
+| Order       | Item              | Qty       | FOB / material | Charges | Landed |
+| ----------- | ----------------- | --------- | -------------- | ------- | ------ |
+| `PO-000241` | `RAW-PEP-BELL`    | 42,000 lb | $0.86          | $0.16   | $1.02  |
+| `PO-000258` | `RAW-PEP-BELL`    | 38,000 lb | $0.86          | $0.12   | $0.98  |
+| `PO-000273` | `RAW-PEP-BELL`    | 40,000 lb | $0.86          | $0.21   | $1.07  |
+| `P000318`   | `SG-PEP-BELL-3CT` | 2,400 cs  | $16.32         | $3.75   | $20.07 |
+| `P000341`   | `SG-PEP-BELL-3CT` | 2,200 cs  | $15.68         | $3.67   | $19.35 |
+| `P000369`   | `SG-PEP-BELL-3CT` | 2,300 cs  | $17.12         | $3.89   | $21.01 |
+
+`PO-000273` is the load held at the bridge for an FDA exam, and the run that
+consumed it was packed at the Coldwater co-packer (`CWT-CP`). Start the product
+cost inquiry at `RAW-PEP-BELL` and the production cost inquiry at
+`SG-PEP-BELL-3CT`:
+
+1. On the two default lines, the oldest pepper lot loses about 15,000 lb
+   (about $16,500) to expiry.
+2. Tick `CWT-CP1` in the parameters and run again. Nothing is at risk.
+3. The calculated cost of $21.62 against the $19.60 standard is the stale-cost
+   point. It is the same standard the pricing dashboard measures margin
+   against.
+
+On `RAW-TOM-ROMA`, `PO-000946` is the fast, dearer Thames Valley load.
+
+Every item's current cost sits 3–6% under its own weighted landed cost.
+Every retail pack has a recent lot on hand, so each has a production plan.
+To print the full tie-out (per-item gaps, anchors, expected POs, vendor mix,
+plan before and after the co-packer):
+
+```powershell
+cd web; $env:VITE_EDITION='sunset'; node scripts/sunset-recon.mjs; Remove-Item Env:VITE_EDITION
+```
+
+Run it locally the same way as wheels (`$env:VITE_EDITION='sunset'; npm run dev`),
+and give its Pages project `VITE_EDITION=sunset`, `VITE_COMPANY=MPL`.
 
 ### Adding a Pages project for an edition
 

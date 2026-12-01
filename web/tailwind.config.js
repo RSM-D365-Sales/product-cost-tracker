@@ -2,6 +2,46 @@
 // happens to be a utility class ("ring", say) must not reach the default CSS.
 const editionContent = process.env.VITE_EDITION ? [] : ['!./src/editions/**']
 
+/**
+ * SUNSET edition palette, mapped onto the same token names so no component
+ * changes. Follows the sister SUNSET demos (Pricing-dashboard
+ * src/scenarios/sunset/theme.css, Inventory-workbench skin-sunset.css), which
+ * take it from the live sunsetgrown.com stylesheet: deep plum #2A0F33 where
+ * Bluestem has Midnight, SUNSET magenta #D41367 where it has RSM Blue, and the
+ * magenta deepened to #B01055 for white button text and small links (~6:1).
+ * Status colours stay semantic green / amber / red.
+ */
+const SUNSET_COLORS = {
+  midnight: '#2A0F33',
+  rsmblue: '#D41367',
+  midgrey: '#6F6475',
+  nav: {
+    DEFAULT: '#2A0F33',
+    hover: '#3D1749',
+    text: '#FFFFFF',
+  },
+  brand: {
+    DEFAULT: '#B01055',
+    hover: '#960D48',
+    pressed: '#2A0F33',
+    tint: '#FDF3F7',
+    border: '#D41367',
+  },
+  canvas: '#F8F6F8',
+  stroke: {
+    DEFAULT: '#E7E0E8',
+    strong: '#8F8494',
+    subtle: '#F0EBF0',
+  },
+  ink: {
+    DEFAULT: '#2A0F33',
+    secondary: '#6F6475',
+    disabled: '#AFA6B2',
+  },
+}
+
+const editionColors = process.env.VITE_EDITION === 'sunset' ? SUNSET_COLORS : {}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}', ...editionContent],
@@ -58,6 +98,7 @@ export default {
           warnBg: '#FEF6E0',
           badBg: '#FBEDEC',
         },
+        ...editionColors,
       },
       fontSize: {
         // F&O runs a tighter type scale than Tailwind's default.
