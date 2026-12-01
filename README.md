@@ -841,8 +841,22 @@ plan before and after the co-packer):
 cd web; $env:VITE_EDITION='sunset'; node scripts/sunset-recon.mjs; Remove-Item Env:VITE_EDITION
 ```
 
-Run it locally the same way as wheels (`$env:VITE_EDITION='sunset'; npm run dev`),
-and give its Pages project `VITE_EDITION=sunset`, `VITE_COMPANY=MPL`.
+Run it locally the same way as wheels (`$env:VITE_EDITION='sunset'; npm run dev`).
+
+**Hosting.** It is live at https://food-product-tracker.rsmd365.com
+(`food-product-tracker.pages.dev`). It runs as a classic Pages project with
+direct upload, like the sister SUNSET demos. It is **not** Git-connected:
+pushing or merging does not redeploy it. To publish a change, from `web`:
+
+```powershell
+$env:NODE_OPTIONS='--use-system-ca'; $env:VITE_EDITION='sunset'; $env:VITE_COMPANY='MPL'
+npm run build; npx wrangler pages deploy dist --project-name food-product-tracker --branch main
+Remove-Item Env:NODE_OPTIONS, Env:VITE_EDITION, Env:VITE_COMPANY
+```
+
+`--use-system-ca` lets wrangler through the corporate proxy's TLS inspection.
+Afterwards, run `npm run build` with the variables cleared, so `web/dist` holds
+the default edition again.
 
 ### Adding a Pages project for an edition
 
